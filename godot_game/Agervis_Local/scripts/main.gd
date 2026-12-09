@@ -12,6 +12,7 @@ const PharmaceuticalContent = preload("res://scripts/pharmaceutical_content.gd")
 const StreetSubstances = preload("res://scripts/street_substances.gd")
 const SubstancePackaging = preload("res://scripts/substance_packaging.gd")
 const AddictionSystem = preload("res://scripts/addiction_system.gd")
+const ConsumableFood = preload("res://scripts/consumable_food.gd")
 const EducationQuestions = preload("res://scripts/education_questions.gd")
 const Build7 = preload("res://scripts/build7_content.gd")
 const Build9 = preload("res://scripts/build9_systems.gd")
@@ -82,7 +83,7 @@ const INVENTORY_GRID_COLUMNS: = 8
 const INVENTORY_GRID_ROWS: = 3
 
 
-const COOKING_RECIPES: = [
+const COOKING_RECIPES: Array[Dictionary] = [
 	{"name": "Boiled Water", "steps": 1, "min_level": 0, "xp": 5, "duration": 3.0}, 
 	{"name": "Toast", "steps": 1, "min_level": 0, "xp": 5, "duration": 3.0}, 
 	{"name": "Instant Ramen", "steps": 1, "min_level": 1, "xp": 6, "duration": 2.9}, 
@@ -5535,9 +5536,9 @@ func update_active_substance_effects(delta: float) -> void :
 
 	# Check for autonomous consumption (fiend behavior)
 	for substance_id in addiction_points.keys():
-		var addiction_level: = AddictionSystem.get_addiction_level(addiction_points.get(substance_id, 0))
+		var addiction_level: int = AddictionSystem.get_addiction_level(addiction_points.get(substance_id, 0))
 		if addiction_level >= 2:
-			var check_result: = AddictionSystem.check_autonomous_consumption(addiction_level, delta, rng)
+			var check_result: bool = AddictionSystem.check_autonomous_consumption(addiction_level, delta, rng)
 			if check_result:
 				# Fiend behavior triggered - attempt to consume if substance is carried
 				attempt_autonomous_substance_use(substance_id)
@@ -5545,7 +5546,7 @@ func update_active_substance_effects(delta: float) -> void :
 		# Check for withdrawal effects
 		var last_use: = float(addiction_last_use.get(substance_id, 0.0))
 		var time_since_use: = elapsed - last_use
-		var withdrawal: = AddictionSystem.calculate_withdrawal(substance_id, addiction_level, time_since_use)
+		var withdrawal: Dictionary = AddictionSystem.calculate_withdrawal(substance_id, addiction_level, time_since_use)
 		if not withdrawal.is_empty():
 			var severity: = String(withdrawal.get("severity", ""))
 			var effects: Array = withdrawal.get("effects", [])
@@ -7462,13 +7463,14 @@ func spawn_traffic_car() -> void :
 		var armed_reason: = wanted or mark_timer > 0.0 or dirty_cash >= 200
 		var colors: = [Color("#9a2439"), Color("#315c9d"), Color("#996c19"), Color("#5c287d"), Color("#1f766c"), Color("#353238")]
 		var armed: = armed_reason and rng.randf() < 0.18
+		var spawn_speed: = rng.randf_range(260.0, 390.0)
 		traffic.append({
-			"traffic_id": traffic_sequence, 
-			"x": -220.0 if direction > 0 else STREET_WIDTH + 220.0, 
-			"direction": direction, 
-			"speed": rng.randf_range(260.0, 390.0), 
-			"base_speed": 0.0, 
-			"color": colors[rng.randi_range(0, colors.size() - 1)], 
+			"traffic_id": traffic_sequence,
+			"x": -220.0 if direction > 0 else STREET_WIDTH + 220.0,
+			"direction": direction,
+			"speed": spawn_speed,
+			"base_speed": spawn_speed,
+			"color": colors[rng.randi_range(0, colors.size() - 1)],
 			"style": "hoodrich" if armed or rng.randf() < 0.45 else "hooptie", 
 			"hit_player": false, 
 			"armed": armed, 
@@ -7480,13 +7482,14 @@ func spawn_traffic_car() -> void :
 		})
 	else:
 
+		var police_speed: = rng.randf_range(280.0, 360.0)
 		traffic.append({
-			"traffic_id": traffic_sequence, 
-			"x": -220.0 if direction > 0 else STREET_WIDTH + 220.0, 
-			"direction": direction, 
-			"speed": rng.randf_range(280.0, 360.0), 
-			"base_speed": 0.0, 
-			"color": Color("#f4f4f2"), 
+			"traffic_id": traffic_sequence,
+			"x": -220.0 if direction > 0 else STREET_WIDTH + 220.0,
+			"direction": direction,
+			"speed": police_speed,
+			"base_speed": police_speed,
+			"color": Color("#f4f4f2"),
 			"accent_color": Color("#17191b"), 
 			"style": "police", 
 			"hit_player": false, 
@@ -24529,8 +24532,8 @@ func draw_character_figure(
 
 			draw_colored_polygon(PackedVector2Array([Vector2(-19, -27), Vector2(19, -27), Vector2(25, 29), Vector2(2, 22), Vector2(0, -17), Vector2(-2, 22), Vector2(-25, 29)]), color.darkened(0.12))
 
-			draw_colored_polygon(PackedVector2Array([Vector2(-10, -27), Vector2(-5, -22), Vector2(-2, -15), Vector2(-7, -25)]), color.lightened(0.06))
-			draw_colored_polygon(PackedVector2Array([Vector2(10, -27), Vector2(5, -22), Vector2(2, -15), Vector2(7, -25)]), color.lightened(0.04))
+			draw_colored_polygon(PackedVector2Array([Vector2(-10, -27), Vector2(-7, -25), Vector2(-5, -22), Vector2(-2, -15)]), color.lightened(0.06))
+			draw_colored_polygon(PackedVector2Array([Vector2(2, -15), Vector2(5, -22), Vector2(7, -25), Vector2(10, -27)]), color.lightened(0.04))
 
 			draw_line(Vector2(0, -20), Vector2(0, 25), color.lightened(0.12), 2.5)
 			for coat_button_y in [-18.0, -8.0, 2.0, 12.0, 22.0]:
@@ -24550,8 +24553,8 @@ func draw_character_figure(
 
 			draw_colored_polygon(PackedVector2Array([Vector2(-18, -27), Vector2(18, -27), Vector2(20, 15), Vector2(0, 12), Vector2(-20, 15)]), Color.WHITE.darkened(0.08))
 
-			draw_colored_polygon(PackedVector2Array([Vector2(-9, -27), Vector2(-4, -22), Vector2(-2, -15), Vector2(-6, -25)]), Color.WHITE)
-			draw_colored_polygon(PackedVector2Array([Vector2(9, -27), Vector2(4, -22), Vector2(2, -15), Vector2(6, -25)]), Color.WHITE)
+			draw_colored_polygon(PackedVector2Array([Vector2(-9, -27), Vector2(-6, -25), Vector2(-4, -22), Vector2(-2, -15)]), Color.WHITE)
+			draw_colored_polygon(PackedVector2Array([Vector2(2, -15), Vector2(4, -22), Vector2(6, -25), Vector2(9, -27)]), Color.WHITE)
 
 			draw_rect(Rect2(-13, -16, 9, 7), Color.WHITE.darkened(0.12), false, 1.2)
 			draw_line(Vector2(-10, -15), Vector2(-10, -10), Color("#2a4a8a"), 1.5)
@@ -31134,7 +31137,7 @@ func consume_substance(item_id: String, voluntary: bool = true) -> void:
 	for buff in active_buffs:
 		if buff.has("substance"):
 			active_substance_ids.append(buff["substance"])
-	var blockade_check: = AddictionSystem.check_receptor_blockade(substance_internal_id, active_substance_ids)
+	var blockade_check: bool = AddictionSystem.check_receptor_blockade(substance_internal_id, active_substance_ids)
 	if blockade_check:
 		notify("RECEPTOR BLOCKADE - NO EFFECT FROM %s" % substance_internal_id.to_upper(), ACCENT, 3.5)
 		return
@@ -31203,7 +31206,7 @@ func consume_substance(item_id: String, voluntary: bool = true) -> void:
 			opioid_dose_count = 0
 
 	# Old precipitated withdrawal check (legacy, replaced by above)
-	var precip_check: = AddictionSystem.check_precipitated_withdrawal(substance_internal_id, active_substance_ids)
+	var precip_check: bool = AddictionSystem.check_precipitated_withdrawal(substance_internal_id, active_substance_ids)
 	if precip_check:
 		notify("PRECIPITATED WITHDRAWAL - VIOLENT REVERSAL UNDERWAY", DANGER, 4.0)
 		apply_precipitated_withdrawal()
@@ -31273,7 +31276,7 @@ func consume_substance(item_id: String, voluntary: bool = true) -> void:
 
 	# Track addiction
 	var addiction_level_str: String = substance_data.get("addiction_level", "None")
-	var base_addiction: = AddictionSystem.ADDICTION_POINTS_PER_USE.get(addiction_level_str, 0)
+	var base_addiction: int = AddictionSystem.ADDICTION_POINTS_PER_USE.get(addiction_level_str, 0)
 	var addiction_gained: = int(base_addiction * tolerance_multiplier.get("addiction_multiplier", 1.0))
 	addiction_points[substance_internal_id] = int(addiction_points.get(substance_internal_id, 0)) + addiction_gained
 	addiction_last_use[substance_internal_id] = elapsed
@@ -31301,7 +31304,7 @@ func consume_substance(item_id: String, voluntary: bool = true) -> void:
 	save_current_character("SUBSTANCE CONSUMED")
 
 func consume_food(item_name: String) -> void:
-	var food_data: = ConsumableFood.get_consumable_data(item_name)
+	var food_data: Dictionary = ConsumableFood.get_consumable_data(item_name)
 	if food_data.is_empty():
 		notify("THAT CANNOT BE CONSUMED", DANGER, 2.0)
 		return
@@ -31311,7 +31314,7 @@ func consume_food(item_name: String) -> void:
 		notify("TOO FULL TO EAT", ACCENT, 2.0)
 		return
 
-	var hot_type: = food_data.get("hot_dot_type", "")
+	var hot_type: String = food_data.get("hot_dot_type", "")
 
 	# Apply buff/HoT
 	if food_data.has("buff"):
@@ -35444,7 +35447,7 @@ func draw_orientation_classroom_decorations() -> void :
 	draw_circle(lens_center, 4.5, Color("#9dadbd").lightened(0.3))
 
 
-	draw_circle(lens_center + Vector2(-4, -4), 3, Color("#bdc ddd").lightened(0.5))
+	draw_circle(lens_center + Vector2(-4, -4), 3, Color("#bdcddd").lightened(0.5))
 	draw_circle(lens_center + Vector2(3, 2), 2, Color("#adbdcd").lightened(0.4))
 
 

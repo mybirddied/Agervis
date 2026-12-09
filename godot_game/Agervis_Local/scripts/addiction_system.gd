@@ -127,13 +127,13 @@ static func calculate_withdrawal_severity(addiction_level: int, hours_since_last
 		return "None"
 
 	# Withdrawal kicks in after certain hours without use
-	var withdrawal_threshold_hours: = {
+	var withdrawal_threshold_hours: Dictionary = {
 		2: 6.0,   # Moderate addiction - withdrawal after 6 hours
 		3: 4.0,   # Severe - after 4 hours
 		4: 2.0,   # Critical - after 2 hours
 	}
 
-	var threshold: = withdrawal_threshold_hours.get(addiction_level, 999.0)
+	var threshold: float = withdrawal_threshold_hours.get(addiction_level, 999.0)
 
 	if hours_since_last_use < threshold:
 		return "None"
@@ -236,4 +236,3 @@ static func calculate_withdrawal(substance_id: String, addiction_level: int, tim
 		"effects": effects,
 		"hours_since_use": hours_since
 	}
-

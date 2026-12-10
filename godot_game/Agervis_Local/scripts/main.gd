@@ -16046,11 +16046,11 @@ func draw_creation_screen() -> void :
 		draw_rect(Rect2(126, 452, 330, 58), Color("#343a3e"))
 		draw_rect(Rect2(126, 452, 330, 58), GOOD if creation_name.strip_edges().length() >= 2 and creation_name_check_state != "checking" else Color("#777064"), false, 3.0)
 		draw_centered("CHECK NAME", Vector2(291, 489), 17, PAPER)
-		draw_rect(Rect2(520, 176, 620, 382), Color("#d4cebf"))
-		draw_rect(Rect2(520, 176, 620, 382), Color("#777064"), false, 2.0)
-		draw_centered("THE CITY FILES NAMES GLOBALLY", Vector2(830, 222), 19, INK)
-		draw_wrapped("A Resident name belongs to one server roster. Existing names are compared without regard to capitalization, including names held by other accounts.", Rect2(590, 264, 480, 94), 17, Color("#514d47"))
-		draw_centered("Your appearance choices come next.", Vector2(830, 440), 16, Color("#514d47"))
+		draw_rect(Rect2(850, 176, 330, 382), Color("#d4cebf"))
+		draw_rect(Rect2(850, 176, 330, 382), Color("#777064"), false, 2.0)
+		draw_centered("THE CITY FILES NAMES GLOBALLY", Vector2(1015, 222), 17, INK)
+		draw_wrapped("A Resident name belongs to one server roster. Existing names are compared without regard to capitalization, including names held by other accounts.", Rect2(872, 264, 286, 160), 17, Color("#514d47"))
+		draw_centered("Your appearance choices come next.", Vector2(1015, 500), 15, Color("#514d47"))
 	elif creation_stage == "appearance":
 		draw_text("CHOOSE THE APPEARANCE FILE", Vector2(82, 154), 15, INK)
 		var field_labels: = [
@@ -18126,7 +18126,15 @@ func draw_school_hallway_base() -> void :
 	draw_rect(Rect2(0, ARCH_BASEBOARD_Y, 1280, ARCH_FLOOR_Y - ARCH_BASEBOARD_Y), Color("#171b1a"))
 	draw_line(Vector2(0, ARCH_FLOOR_Y), Vector2(1280, ARCH_FLOOR_Y), Color("#090b0b"), 3.0)
 	var board_x: = 70.0 if room_id == "orientation" else 370.0
-	draw_wall_board(Rect2(board_x, 138, 120, 112), true, "TODAY")
+	var board_rect: = Rect2(board_x, 138, 120, 112)
+	var board_blocked_by_door: = false
+	for board_door in build10_room_doors():
+		var board_door_rect: = build10_room_door_rect(scene_position(board_door["point"] as Vector2))
+		if board_door_rect.grow(6.0).intersects(board_rect.grow(5.0)):
+			board_blocked_by_door = true
+			break
+	if not board_blocked_by_door:
+		draw_wall_board(board_rect, true, "TODAY")
 	if tutorial_orientation:
 		draw_orientation_playground_glimpse()
 	draw_school_clock(Vector2(1174, 143))
@@ -25676,7 +25684,7 @@ func draw_character_facial_hair(style: String, hair_color: Color, head_radii: Ve
 			if not low_spec:
 				for texture_x in [-8.0, -4.0, 0.0, 4.0, 8.0]:
 					draw_line(Vector2(texture_x, -34), Vector2(texture_x, -26), hair_color.darkened(0.18), 0.8)
-		"full beard":
+		"full beard", "beard":
 
 			draw_colored_polygon(PackedVector2Array([
 				Vector2( - head_radii.x + 2, -45), 
@@ -26108,13 +26116,13 @@ func draw_character_hair(style: String, hair_color: Color, head_radii: Vector2) 
 
 			draw_polyline(PackedVector2Array([Vector2(-12, -54), Vector2(0, -56), Vector2(8, -58)]), hair_color, 4.0, true)
 
-			draw_circle(Vector2(head_radii.x * 0.72, -62), 8.5, hair_color)
-			draw_circle(Vector2(head_radii.x * 0.72, -62), 7.5, hair_color.darkened(0.12))
+			draw_circle(Vector2(head_radii.x * 0.35, -47 - head_radii.y), 8.5, hair_color)
+			draw_circle(Vector2(head_radii.x * 0.35, -47 - head_radii.y), 7.5, hair_color.darkened(0.12))
 
 			if not low_spec:
-				draw_circle(Vector2(head_radii.x * 0.72, -62), 8.5, hair_color.lightened(0.1), false, 1.2)
-				draw_arc(Vector2(head_radii.x * 0.72, -62), 5, PI * 0.3, PI * 0.7, 6, hair_color.darkened(0.15), 1.8)
-				draw_arc(Vector2(head_radii.x * 0.72, -62), 6.5, PI * 1.2, PI * 1.5, 4, hair_color.lightened(0.12), 1.5)
+				draw_circle(Vector2(head_radii.x * 0.35, -47 - head_radii.y), 8.5, hair_color.lightened(0.1), false, 1.2)
+				draw_arc(Vector2(head_radii.x * 0.35, -47 - head_radii.y), 5, PI * 0.3, PI * 0.7, 6, hair_color.darkened(0.15), 1.8)
+				draw_arc(Vector2(head_radii.x * 0.35, -47 - head_radii.y), 6.5, PI * 1.2, PI * 1.5, 4, hair_color.lightened(0.12), 1.5)
 		"ponytail":
 
 			draw_arc(Vector2(0, -49), scalp_radius, PI + 0.15, TAU - 0.15, 16, hair_color, 6)
@@ -35634,10 +35642,10 @@ func draw_orientation_classroom_decorations() -> void :
 
 
 		var shadow_right_edge: = shadow_center.x + shadow_size.x / 2
-		var fade_start_x: = 680.0
+		var fade_start_x: = screen.end.x - 30.0
 		var shadow_alpha: = 0.7
 		if shadow_right_edge > fade_start_x:
-			var fade_distance: = 741.0 - fade_start_x
+			var fade_distance: = (screen.end.x + 20.0) - fade_start_x
 			var distance_into_fade: = shadow_right_edge - fade_start_x
 			shadow_alpha = 0.7 * (1.0 - clampf(distance_into_fade / fade_distance, 0.0, 1.0))
 

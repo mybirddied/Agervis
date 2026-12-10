@@ -21833,6 +21833,23 @@ func draw_depth_sorted_interior() -> void :
 	draw_surreal_interior_layer()
 	draw_tutorial_guidance_arrow()
 	draw_objective_guidance_arrow()
+	draw_career_wing_exit_prompt_arrow()
+
+func draw_career_wing_exit_prompt_arrow() -> void :
+	if mode != ScreenMode.PLAY or area != "tutorial" or room_id != "career_wing":
+		return
+	if player_position.x < 940.0:
+		return
+	var exit_door: = nearest_build10_room_door_to("service_exit")
+	if exit_door.is_empty():
+		for door in build10_room_doors():
+			if exit_door.is_empty() or (door["point"] as Vector2).x > (exit_door["point"] as Vector2).x:
+				exit_door = door
+	if exit_door.is_empty():
+		return
+	var pulse: = 0.0 if low_spec else sin(elapsed * 5.0) * 5.0
+	var door_screen_x: = scene_position(exit_door.get("point", Vector2.ZERO) as Vector2).x
+	draw_guidance_arrow_at(Vector2(door_screen_x, ARCH_FLOOR_Y - AUTHORED_DOOR_HEIGHT - 28.0 + pulse), Color(0.32, 0.92, 0.42, tutorial_guidance_arrow_alpha(elapsed)))
 
 func objective_guidance_target() -> Dictionary:
 	if mode != ScreenMode.PLAY:

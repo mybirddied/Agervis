@@ -40,3 +40,10 @@ Running list of fixes made from playtest feedback, newest last. Each entry says 
 - File: `godot_game/Agervis_Local/scripts/main.gd` (`draw_build10_room_content`, case `hall_b`)
 - Check: open West Classroom Hall; the red EXIT sign should sit right of the Medicine door without touching the door, the menu button or the clock.
 - Not changed: other green EXIT signs, such as the one near line 34249 and the `exit_sign` fixture in `room_objects.gd`, which are in different rooms. Tell me if those should be red too.
+
+## 7. Career Wing: green arrow over the service exit door when the player reaches the right limit
+- Request: in Tutorial - Career Wing, walking as far right as the player can go should flash a green arrow above the "Tutorial Service Exit / Ditch Route" sign, like the arrow over NPCs' heads.
+- Fix: added `draw_career_wing_exit_prompt_arrow`, called right after `draw_objective_guidance_arrow` in the room drawing code. When the player is at x 940 or more in the tutorial `career_wing` room (the right limit is 965), it draws the same flashing green arrow used for NPCs and doors above the service exit door. If that door can't be found by name, it uses the right-most door in the room.
+- File: `godot_game/Agervis_Local/scripts/main.gd` (`draw_career_wing_exit_prompt_arrow`)
+- Check: open Tutorial - Career Wing and walk all the way right. A flashing green arrow should appear above the service exit door, and disappear when you walk back left.
+- Not changed: the arrow appears in the tutorial Career Wing only, not in the regular school version of the room. The 940 trigger point is easy to change if it feels too early or late.

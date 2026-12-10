@@ -33,3 +33,10 @@ Running list of fixes made from playtest feedback, newest last. Each entry says 
 - File: `godot_game/Agervis_Local/scripts/main.gd` (`draw_school_hallway_base`)
 - Check: open Tutorial - East Classroom Hall (`hall_a`); no board should show behind the Intelligence or Endurance doors. Also look at the other hall rooms and classrooms. The board still appears where no door covers it.
 - Not changed: the real bulletin board at x=880 in `room_objects.gd`, and the locker fixture at x=880, which sits close to the door at x=870. If something still looks stacked on the right side, that is next.
+
+## 6. Exit sign in the West Classroom Hall was green and overlapped the Medicine door
+- Problem: in Tutorial - West Classroom Hall (`hall_b`) the EXIT sign was green and drawn at x=970, so it sat on top of the Medicine door instead of in clear wall space.
+- Fix: the sign is now red (dark red fill, lighter red border, pale text and arrow). It moved right to x=1058 and was narrowed from 85 to 58 so it fits between the Medicine door and the menu button.
+- File: `godot_game/Agervis_Local/scripts/main.gd` (`draw_build10_room_content`, case `hall_b`)
+- Check: open West Classroom Hall; the red EXIT sign should sit right of the Medicine door without touching the door, the menu button or the clock.
+- Not changed: other green EXIT signs, such as the one near line 34249 and the `exit_sign` fixture in `room_objects.gd`, which are in different rooms. Tell me if those should be red too.

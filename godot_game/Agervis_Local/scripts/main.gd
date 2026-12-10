@@ -34579,21 +34579,21 @@ func draw_build10_room_content() -> void :
 				draw_text("SCHOLARSHIP EXCHANGE - MERIT, RECORDED AS STORE CREDIT", Vector2(330, 315), 13, PAPER)
 			elif room_id == "hall_b":
 
-				var exit_sign_x: = 970.0
+				var exit_sign_x: = 1058.0
 				var exit_sign_y: = 120.0
 
-				draw_rect(Rect2(exit_sign_x, exit_sign_y, 85, 32), Color("#2d5f3a"))
-				draw_rect(Rect2(exit_sign_x, exit_sign_y, 85, 32), Color("#4a8f5e"), false, 2.0)
+				draw_rect(Rect2(exit_sign_x, exit_sign_y, 58, 32), Color("#7a2323"))
+				draw_rect(Rect2(exit_sign_x, exit_sign_y, 58, 32), Color("#c24a4a"), false, 2.0)
 
-				var arrow_center: = Vector2(exit_sign_x + 22, exit_sign_y + 16)
+				var arrow_center: = Vector2(exit_sign_x + 14, exit_sign_y + 16)
 				var arrow_points: = PackedVector2Array([
 					arrow_center + Vector2(8, 0), 
 					arrow_center + Vector2(-4, -6), 
 					arrow_center + Vector2(-4, 6)
 				])
-				draw_colored_polygon(arrow_points, Color("#e8f4ea"))
+				draw_colored_polygon(arrow_points, Color("#f6e6e6"))
 
-				draw_text("EXIT", Vector2(exit_sign_x + 35, exit_sign_y + 21), 11, Color("#e8f4ea"))
+				draw_text("EXIT", Vector2(exit_sign_x + 25, exit_sign_y + 21), 11, Color("#f6e6e6"))
 		"bank":
 			if room_id == "lobby":
 				draw_bank_queue_floor_route()
